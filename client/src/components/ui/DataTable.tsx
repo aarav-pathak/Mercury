@@ -28,14 +28,14 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-      <table className="w-full border-collapse text-left text-sm">
+    <div className="glass-level-2 overflow-x-auto rounded-[var(--radius-card)]">
+      <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)]">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`px-4 py-3 text-xs font-medium text-[var(--text-muted)] ${
+                className={`whitespace-nowrap px-4 py-3 text-xs font-medium text-[var(--text-muted)] ${
                   col.align === "right" ? "text-right" : "text-left"
                 }`}
               >
@@ -48,7 +48,7 @@ export function DataTable<T>({
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
-              className="border-b border-[var(--border-hairline)] last:border-b-0 hover:bg-[var(--bg-surface-secondary)] transition-colors"
+              className="border-b border-[var(--border-hairline)] last:border-b-0 transition-colors duration-150 hover:bg-[var(--bg-surface-hover)]"
             >
               {columns.map((col) => (
                 <td

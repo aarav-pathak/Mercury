@@ -79,8 +79,10 @@ export function MyTeamPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-medium tracking-tight">My Team</h1>
-        <p className="text-xs text-[var(--text-muted)]">Acquired participants and team metrics</p>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          My Team
+        </h1>
+        <p className="mt-0.5 text-xs text-[var(--text-muted)]">Acquired participants and team metrics</p>
       </div>
 
       {data && (
@@ -94,7 +96,7 @@ export function MyTeamPage() {
             <StatCard
               label="Mandatory years"
               value={
-                <Badge tone={data.analytics.composition?.isCompositionValid ? "solid" : "default"}>
+                <Badge tone={data.analytics.composition?.isCompositionValid ? "sage" : "accent"}>
                   {data.analytics.composition?.isCompositionValid ? "Composition met" : "In progress"}
                 </Badge>
               }
@@ -120,13 +122,16 @@ export function MyTeamPage() {
               {
                 key: "id",
                 header: "ID",
-                render: (r) => <span className="font-mono text-xs">{r.participantId}</span>,
+                render: (r) => <span className="font-mono text-xs text-[var(--text-muted)]">{r.participantId}</span>,
               },
               {
                 key: "name",
                 header: "Participant",
                 render: (r) => (
-                  <Link to={`/players/${r.id}`} className="font-medium hover:underline">
+                  <Link
+                    to={`/players/${r.id}`}
+                    className="font-medium text-[var(--text-primary)] underline decoration-[var(--border-subtle)] underline-offset-2 hover:decoration-[var(--accent-coral)]"
+                  >
                     {r.displayName}
                   </Link>
                 ),
@@ -135,7 +140,7 @@ export function MyTeamPage() {
                 key: "tier",
                 header: "Category / Year",
                 render: (r) => (
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {r.category && <Badge tone="solid">{CATEGORY_LABELS[r.category]}</Badge>}
                     {r.year && <Badge>{formatYearLabel(r.year)}</Badge>}
                   </div>

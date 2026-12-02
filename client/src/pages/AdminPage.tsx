@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, type FormEvent } from "react";
+import { ChevronDown } from "lucide-react";
 import { api, ApiError } from "../lib/api";
 import type { AuctionItem, EventPhase, OwnerInviteItem, OwnerSummary, ParticipantItem, PlayerCategory } from "../lib/types";
 import { CATEGORY_BASE_PRICE_KP, CATEGORY_LABELS, formatYearLabel } from "../lib/auctionRules";
@@ -330,17 +331,22 @@ export function AdminPage() {
     }
   };
 
+  const optionClass = "bg-[var(--bg-surface-solid)] text-[var(--text-primary)]";
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-medium tracking-tight">Admin Console</h1>
-          <p className="text-xs text-[var(--text-muted)]">
-            Event phase: <strong className="text-[var(--text-primary)]">{overview.eventSettings.eventStatus}</strong>
-          </p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Admin Console
+          </h1>
+          <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span>Event phase:</span>
+            <Badge tone="accent">{overview.eventSettings.eventStatus}</Badge>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={() => actionCall("/api/admin/auction/start", {}, "Auction started")}>
+          <Button size="sm" variant="accent" onClick={() => actionCall("/api/admin/auction/start", {}, "Auction started")}>
             Start next
           </Button>
           <Button variant="secondary" size="sm" onClick={() => actionCall("/api/admin/auction/pause", {}, "Auction paused")}>
@@ -355,7 +361,7 @@ export function AdminPage() {
           <Button variant="secondary" size="sm" onClick={() => actionCall("/api/admin/auction/close", {}, "Auction closed")}>
             Close active
           </Button>
-          <div className="flex items-center gap-1 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1">
+          <div className="glass-level-2 flex flex-wrap items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1">
             <Button size="sm" variant="secondary" onClick={() => actionCall("/api/admin/auction/timer", { addSeconds: 10 }, "Added +10s to timer")}>
               +10s
             </Button>
@@ -369,7 +375,7 @@ export function AdminPage() {
               aria-label="Set active timer seconds"
               value={timerInput}
               onChange={(e) => setTimerInput(e.target.value)}
-              className="h-8 w-14 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] px-2 font-mono text-xs"
+              className="kaizen-input h-8 w-16 px-2 font-mono text-xs tabular-nums"
             />
             <Button
               size="sm"
@@ -404,10 +410,22 @@ export function AdminPage() {
 
       {tab === "overview" && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Participants" value={overview.totalParticipants} sublabel={`${overview.soldParticipants} sold · ${overview.availableParticipants} available`} />
-          <StatCard label="Active owners" value={overview.totalOwners} sublabel={`${overview.activeAuctions} active auctions`} />
+          <StatCard
+            label="Participants"
+            value={overview.totalParticipants}
+            sublabel={`${overview.soldParticipants} sold · ${overview.availableParticipants} available`}
+          />
+          <StatCard
+            label="Active owners"
+            value={overview.totalOwners}
+            sublabel={`${overview.activeAuctions} active auctions`}
+          />
           <StatCard label="Total KP allocated" value={<Currency amount={overview.totalAllocatedKP} size="lg" />} />
-          <StatCard label="KP reserved / spent" value={<Currency amount={overview.totalSpentKP} size="lg" />} sublabel={`Reserved: ${overview.totalReservedKP.toLocaleString()} KP`} />
+          <StatCard
+            label="KP reserved / spent"
+            value={<Currency amount={overview.totalSpentKP} size="lg" />}
+            sublabel={`Reserved: ${overview.totalReservedKP.toLocaleString()} KP`}
+          />
         </div>
       )}
 
@@ -420,7 +438,15 @@ export function AdminPage() {
             columns={[
               { key: "order", header: "#", render: (a) => <span className="font-mono text-xs">{a.queueOrder}</span> },
               { key: "player", header: "Participant", render: (a) => `${a.participant.participantId} · ${a.participant.displayName}` },
-              { key: "status", header: "Status", render: (a) => <Badge tone={a.status === "LIVE" ? "solid" : "default"}>{a.status}</Badge> },
+              {
+                key: "status",
+                header: "Status",
+                render: (a) => (
+                  <Badge tone={a.status === "LIVE" ? "accent" : a.status === "COMPLETED" ? "sage" : "default"}>
+                    {a.status}
+                  </Badge>
+                ),
+              },
               { key: "bid", header: "Current / Final", align: "right", render: (a) => <Currency amount={a.finalPrice ?? (a.currentBid || a.startingBid)} size="sm" /> },
               {
                 key: "actions",
@@ -430,13 +456,14 @@ export function AdminPage() {
                   const isQueued = a.status === "SCHEDULED" || a.status === "CREATED";
                   const qIdx = isQueued ? queuedList.findIndex((q) => q.id === a.id) : -1;
                   return (
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
                       {isQueued && (
                         <>
                           <Button
                             size="sm"
                             variant="secondary"
                             disabled={qIdx <= 0}
+                            aria-label={`Move ${a.participant.displayName} up in queue`}
                             onClick={() => actionCall("/api/admin/auction/reorder", { auctionId: a.id, direction: "UP" }, "Moved up in queue")}
                           >
                             ↑
@@ -445,6 +472,7 @@ export function AdminPage() {
                             size="sm"
                             variant="secondary"
                             disabled={qIdx === -1 || qIdx >= queuedList.length - 1}
+                            aria-label={`Move ${a.participant.displayName} down in queue`}
                             onClick={() => actionCall("/api/admin/auction/reorder", { auctionId: a.id, direction: "DOWN" }, "Moved down in queue")}
                           >
                             ↓
@@ -489,44 +517,52 @@ export function AdminPage() {
 
       {tab === "participants" && (
         <div className="space-y-6">
-          <form onSubmit={handleCreatePlayer} className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
-            <div className="text-xs font-medium text-[var(--text-primary)]">Add participant manually</div>
+          <form onSubmit={handleCreatePlayer} className="glass-level-2 space-y-3.5 rounded-[var(--radius-container)] p-5">
+            <div className="font-display text-xs font-semibold text-[var(--text-primary)]">
+              Add participant manually
+            </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <input required placeholder="Full name" value={newPlayer.name} onChange={(e) => setNewPlayer({ ...newPlayer, name: e.target.value })} className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm" />
-              <input required type="email" placeholder="Email" value={newPlayer.email} onChange={(e) => setNewPlayer({ ...newPlayer, email: e.target.value })} className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm" />
-              <select
-                aria-label="Player category"
-                value={newPlayer.category}
-                onChange={(e) => setNewPlayer({ ...newPlayer, category: e.target.value as PlayerCategory })}
-                className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-sm"
-              >
-                <option value="MARQUEE">Marquee (4,000 KP)</option>
-                <option value="ELITE">Elite (3,000 KP)</option>
-                <option value="CHALLENGER">Challenger (2,000 KP)</option>
-                <option value="RISING_STAR">Rising Star (1,000 KP)</option>
-              </select>
-              <select
-                aria-label="Academic year"
-                value={newPlayer.year}
-                onChange={(e) => setNewPlayer({ ...newPlayer, year: e.target.value })}
-                className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-sm"
-              >
-                <option value="1">1st Year</option>
-                <option value="2">2nd Year</option>
-                <option value="3">3rd Year</option>
-                <option value="4">4th Year</option>
-              </select>
+              <input required placeholder="Full name" value={newPlayer.name} onChange={(e) => setNewPlayer({ ...newPlayer, name: e.target.value })} className="kaizen-input" />
+              <input required type="email" placeholder="Email" value={newPlayer.email} onChange={(e) => setNewPlayer({ ...newPlayer, email: e.target.value })} className="kaizen-input" />
+              <div className="relative">
+                <select
+                  aria-label="Player category"
+                  value={newPlayer.category}
+                  onChange={(e) => setNewPlayer({ ...newPlayer, category: e.target.value as PlayerCategory })}
+                  className="kaizen-input appearance-none pr-8 cursor-pointer"
+                >
+                  <option className={optionClass} value="MARQUEE">Marquee (4,000 KP)</option>
+                  <option className={optionClass} value="ELITE">Elite (3,000 KP)</option>
+                  <option className={optionClass} value="CHALLENGER">Challenger (2,000 KP)</option>
+                  <option className={optionClass} value="RISING_STAR">Rising Star (1,000 KP)</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" strokeWidth={1.6} aria-hidden="true" />
+              </div>
+              <div className="relative">
+                <select
+                  aria-label="Academic year"
+                  value={newPlayer.year}
+                  onChange={(e) => setNewPlayer({ ...newPlayer, year: e.target.value })}
+                  className="kaizen-input appearance-none pr-8 cursor-pointer"
+                >
+                  <option className={optionClass} value="1">1st Year</option>
+                  <option className={optionClass} value="2">2nd Year</option>
+                  <option className={optionClass} value="3">3rd Year</option>
+                  <option className={optionClass} value="4">4th Year</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" strokeWidth={1.6} aria-hidden="true" />
+              </div>
               {CODING_PLATFORMS.map((p) => (
                 <input
                   key={p.key}
                   placeholder={p.shortLabel + " link or handle"}
                   value={newPlayer[p.key]}
                   onChange={(e) => setNewPlayer({ ...newPlayer, [p.key]: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 font-mono text-xs"
+                  className="kaizen-input font-mono text-xs"
                 />
               ))}
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button
                 type="button"
                 variant="secondary"
@@ -540,9 +576,9 @@ export function AdminPage() {
           </form>
 
           {editingPlayer && (
-            <form onSubmit={handleUpdatePlayer} className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+            <form onSubmit={handleUpdatePlayer} className="glass-level-3 space-y-3.5 rounded-[var(--radius-container)] border-[var(--accent-primary-border)] p-5">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-medium text-[var(--text-primary)]">
+                <div className="font-display text-xs font-semibold text-[var(--text-primary)]">
                   Edit participant · <span className="font-mono">{editingPlayer.participantId}</span>
                 </div>
                 <Button type="button" size="sm" variant="secondary" onClick={() => setEditingPlayer(null)}>
@@ -555,64 +591,72 @@ export function AdminPage() {
                   placeholder="Full name"
                   value={editingPlayer.displayName}
                   onChange={(e) => setEditingPlayer({ ...editingPlayer, displayName: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm"
+                  className="kaizen-input"
                 />
-                <select
-                  aria-label="Edit player category"
-                  value={editingPlayer.category}
-                  onChange={(e) => {
-                    const cat = e.target.value as PlayerCategory;
-                    setEditingPlayer({
-                      ...editingPlayer,
-                      category: cat,
-                      basePrice: String(CATEGORY_BASE_PRICE_KP[cat]),
-                    });
-                  }}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-sm"
-                >
-                  <option value="MARQUEE">Marquee (4,000 KP)</option>
-                  <option value="ELITE">Elite (3,000 KP)</option>
-                  <option value="CHALLENGER">Challenger (2,000 KP)</option>
-                  <option value="RISING_STAR">Rising Star (1,000 KP)</option>
-                </select>
+                <div className="relative">
+                  <select
+                    aria-label="Edit player category"
+                    value={editingPlayer.category}
+                    onChange={(e) => {
+                      const cat = e.target.value as PlayerCategory;
+                      setEditingPlayer({
+                        ...editingPlayer,
+                        category: cat,
+                        basePrice: String(CATEGORY_BASE_PRICE_KP[cat]),
+                      });
+                    }}
+                    className="kaizen-input appearance-none pr-8 cursor-pointer"
+                  >
+                    <option className={optionClass} value="MARQUEE">Marquee (4,000 KP)</option>
+                    <option className={optionClass} value="ELITE">Elite (3,000 KP)</option>
+                    <option className={optionClass} value="CHALLENGER">Challenger (2,000 KP)</option>
+                    <option className={optionClass} value="RISING_STAR">Rising Star (1,000 KP)</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" strokeWidth={1.6} aria-hidden="true" />
+                </div>
                 <input
                   required
                   type="number"
                   min={0}
                   step={50}
+                  aria-label="Base price in KP"
                   placeholder="Base price (KP)"
                   value={editingPlayer.basePrice}
                   onChange={(e) => setEditingPlayer({ ...editingPlayer, basePrice: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm"
+                  className="kaizen-input font-mono tabular-nums"
                 />
-                <select
-                  aria-label="Edit academic year"
-                  value={editingPlayer.year}
-                  onChange={(e) => setEditingPlayer({ ...editingPlayer, year: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-sm"
-                >
-                  <option value="">Year unset</option>
-                  <option value="1">1st Year</option>
-                  <option value="2">2nd Year</option>
-                  <option value="3">3rd Year</option>
-                  <option value="4">4th Year</option>
-                </select>
+                <div className="relative">
+                  <select
+                    aria-label="Edit academic year"
+                    value={editingPlayer.year}
+                    onChange={(e) => setEditingPlayer({ ...editingPlayer, year: e.target.value })}
+                    className="kaizen-input appearance-none pr-8 cursor-pointer"
+                  >
+                    <option className={optionClass} value="">Year unset</option>
+                    <option className={optionClass} value="1">1st Year</option>
+                    <option className={optionClass} value="2">2nd Year</option>
+                    <option className={optionClass} value="3">3rd Year</option>
+                    <option className={optionClass} value="4">4th Year</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" strokeWidth={1.6} aria-hidden="true" />
+                </div>
                 {CODING_PLATFORMS.map((p) => (
                   <input
                     key={p.key}
                     placeholder={p.shortLabel + " link or handle"}
                     value={editingPlayer[p.key]}
                     onChange={(e) => setEditingPlayer({ ...editingPlayer, [p.key]: e.target.value })}
-                    className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 font-mono text-xs"
+                    className="kaizen-input font-mono text-xs"
                   />
                 ))}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={editingPlayer.profileVerified}
                     onChange={(e) => setEditingPlayer({ ...editingPlayer, profileVerified: e.target.checked })}
+                    className="h-4 w-4 accent-[var(--accent-coral)]"
                   />
                   Profile verified
                 </label>
@@ -721,17 +765,25 @@ export function AdminPage() {
                   <div className="flex flex-wrap gap-1">
                     {p.category && <Badge tone="solid">{CATEGORY_LABELS[p.category]}</Badge>}
                     {p.year && <Badge>{formatYearLabel(p.year)}</Badge>}
-                    {typeof p.basePrice === "number" && <Badge>{p.basePrice.toLocaleString()} KP</Badge>}
+                    {typeof p.basePrice === "number" && <Badge tone="muted">{p.basePrice.toLocaleString()} KP</Badge>}
                   </div>
                 ),
               },
-              { key: "verified", header: "Verified", render: (p) => <Badge>{p.profileVerified ? "Verified" : "Pending"}</Badge> },
+              {
+                key: "verified",
+                header: "Verified",
+                render: (p) => <Badge tone={p.profileVerified ? "sage" : "muted"}>{p.profileVerified ? "Verified" : "Pending"}</Badge>,
+              },
               {
                 key: "status",
                 header: "Status",
                 render: (p) => {
                   const isQueued = queuedAuctionByParticipantId.has(p.id);
-                  return <Badge tone={isQueued ? "solid" : "default"}>{isQueued ? "QUEUED" : p.auctionStatus}</Badge>;
+                  return (
+                    <Badge tone={isQueued ? "solid" : p.auctionStatus === "LIVE" ? "accent" : p.auctionStatus === "SOLD" ? "sage" : "default"}>
+                      {isQueued ? "QUEUED" : p.auctionStatus}
+                    </Badge>
+                  );
                 },
               },
               {
@@ -741,7 +793,7 @@ export function AdminPage() {
                 render: (p) => {
                   const queuedAuction = queuedAuctionByParticipantId.get(p.id);
                   return (
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
                       <Button
                         size="sm"
                         variant="secondary"
@@ -787,22 +839,22 @@ export function AdminPage() {
                           </Button>
                         )
                       )}
-                    {(p.auctionStatus === "SOLD" || p.auctionStatus === "UNSOLD") && (
-                      <Button
-                        size="sm"
-                        onClick={() =>
-                          actionCall(
-                            `/api/admin/participants/${p.id}/reauction`,
-                            {},
-                            p.auctionStatus === "SOLD"
-                              ? "Player re-queued & owner wallet refunded"
-                              : "Unsold player re-queued for rebid"
-                          )
-                        }
-                      >
-                        Rebid
-                      </Button>
-                    )}
+                      {(p.auctionStatus === "SOLD" || p.auctionStatus === "UNSOLD") && (
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            actionCall(
+                              `/api/admin/participants/${p.id}/reauction`,
+                              {},
+                              p.auctionStatus === "SOLD"
+                                ? "Player re-queued & owner wallet refunded"
+                                : "Unsold player re-queued for rebid"
+                            )
+                          }
+                        >
+                          Rebid
+                        </Button>
+                      )}
                     </div>
                   );
                 },
@@ -814,47 +866,71 @@ export function AdminPage() {
 
       {tab === "owners" && (
         <div className="space-y-6">
-          <form onSubmit={handleAddOwnerInvites} className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+          <form onSubmit={handleAddOwnerInvites} className="glass-level-2 space-y-3.5 rounded-[var(--radius-container)] p-5">
             <div>
-              <div className="text-xs font-medium text-[var(--text-primary)]">
+              <div className="font-display text-xs font-semibold text-[var(--text-primary)]">
                 Register Owner Emails (for Owner Sign Up)
               </div>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Add one email or multiple comma/newline-separated emails so owners can sign up with their own password on the Sign Up page.
               </p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-4">
-              <textarea
-                required
-                rows={2}
-                placeholder="owner1@example.com, owner2@example.com"
-                value={inviteForm.emailsText}
-                onChange={(e) => setInviteForm({ ...inviteForm, emailsText: e.target.value })}
-                className="sm:col-span-2 rounded-[var(--radius-md)] border border-[var(--border-hairline)] p-2.5 font-mono text-xs"
-              />
-              <input
-                placeholder="Team name (optional, single email)"
-                value={inviteForm.ownerName}
-                onChange={(e) => setInviteForm({ ...inviteForm, ownerName: e.target.value })}
-                className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm"
-              />
+            <div className="grid items-start gap-3 sm:grid-cols-4">
+              <div className="sm:col-span-2">
+                <label htmlFor="invite-emails" className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+                  Owner email(s)
+                </label>
+                <textarea
+                  id="invite-emails"
+                  required
+                  rows={2}
+                  placeholder="owner1@example.com, owner2@example.com"
+                  value={inviteForm.emailsText}
+                  onChange={(e) => setInviteForm({ ...inviteForm, emailsText: e.target.value })}
+                  className="kaizen-textarea font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label htmlFor="invite-team-name" className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+                  Team name (optional)
+                </label>
+                <input
+                  id="invite-team-name"
+                  placeholder="Single email only"
+                  value={inviteForm.ownerName}
+                  onChange={(e) => setInviteForm({ ...inviteForm, ownerName: e.target.value })}
+                  className="kaizen-input"
+                />
+              </div>
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
-                  min={1}
-                  placeholder="Slot #"
-                  value={inviteForm.ownerNumber}
-                  onChange={(e) => setInviteForm({ ...inviteForm, ownerNumber: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  placeholder="Initial KP"
-                  value={inviteForm.initialBalance}
-                  onChange={(e) => setInviteForm({ ...inviteForm, initialBalance: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm"
-                />
+                <div>
+                  <label htmlFor="invite-slot" className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+                    Slot #
+                  </label>
+                  <input
+                    id="invite-slot"
+                    type="number"
+                    min={1}
+                    placeholder="Auto"
+                    value={inviteForm.ownerNumber}
+                    onChange={(e) => setInviteForm({ ...inviteForm, ownerNumber: e.target.value })}
+                    className="kaizen-input font-mono tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="invite-kp" className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+                    Initial KP
+                  </label>
+                  <input
+                    id="invite-kp"
+                    type="number"
+                    min={0}
+                    placeholder="20000"
+                    value={inviteForm.initialBalance}
+                    onChange={(e) => setInviteForm({ ...inviteForm, initialBalance: e.target.value })}
+                    className="kaizen-input font-mono tabular-nums"
+                  />
+                </div>
               </div>
             </div>
             <div className="flex justify-end">
@@ -871,7 +947,7 @@ export function AdminPage() {
                 { key: "name", header: "Team / Owner Name", render: (i) => i.claimedUserName || i.ownerName || "—" },
                 { key: "slot", header: "Slot #", render: (i) => (i.ownerNumber ? `#${i.ownerNumber}` : "Auto") },
                 { key: "kp", header: "Initial KP", align: "right", render: (i) => <Currency amount={i.initialBalance ?? overview.eventSettings.initialOwnerKP} size="sm" /> },
-                { key: "status", header: "Signup Status", render: (i) => <Badge tone={i.claimedUserId ? "solid" : "default"}>{i.claimedUserId ? "Signed up" : "Pending signup"}</Badge> },
+                { key: "status", header: "Signup Status", render: (i) => <Badge tone={i.claimedUserId ? "sage" : "default"}>{i.claimedUserId ? "Signed up" : "Pending signup"}</Badge> },
                 {
                   key: "actions",
                   header: "Action",
@@ -887,15 +963,27 @@ export function AdminPage() {
             />
           )}
 
-          <form onSubmit={handleCreateOwner} className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
-            <div className="text-xs font-medium text-[var(--text-primary)]">Or create owner account directly</div>
-            <div className="grid gap-3 sm:grid-cols-6">
-              <input required placeholder="Owner name" value={newOwner.name} onChange={(e) => setNewOwner({ ...newOwner, name: e.target.value })} className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm" />
-              <input required type="email" placeholder="Email" value={newOwner.email} onChange={(e) => setNewOwner({ ...newOwner, email: e.target.value })} className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm" />
-              <input required type="password" placeholder="Password" value={newOwner.password} onChange={(e) => setNewOwner({ ...newOwner, password: e.target.value })} className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm" />
-              <input required type="number" min={1} placeholder="#" value={newOwner.ownerNumber} onChange={(e) => setNewOwner({ ...newOwner, ownerNumber: e.target.value })} className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm" />
-              <input required type="number" min={0} placeholder="Initial KP" value={newOwner.initialBalance} onChange={(e) => setNewOwner({ ...newOwner, initialBalance: e.target.value })} className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm" />
-              <Button type="submit" size="sm">Create owner</Button>
+          <form onSubmit={handleCreateOwner} className="glass-level-2 space-y-3.5 rounded-[var(--radius-container)] p-5">
+            <div className="font-display text-xs font-semibold text-[var(--text-primary)]">
+              Or create owner account directly
+            </div>
+            <div className="grid items-end gap-3 sm:grid-cols-6">
+              <input required aria-label="Owner name" placeholder="Owner name" value={newOwner.name} onChange={(e) => setNewOwner({ ...newOwner, name: e.target.value })} className="kaizen-input" />
+              <input required aria-label="Owner email" type="email" placeholder="Email" value={newOwner.email} onChange={(e) => setNewOwner({ ...newOwner, email: e.target.value })} className="kaizen-input" />
+              <input required aria-label="Owner password" type="password" placeholder="Password" value={newOwner.password} onChange={(e) => setNewOwner({ ...newOwner, password: e.target.value })} className="kaizen-input" />
+              <div>
+                <label htmlFor="direct-owner-slot" className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+                  Slot #
+                </label>
+                <input id="direct-owner-slot" required type="number" min={1} placeholder="#" value={newOwner.ownerNumber} onChange={(e) => setNewOwner({ ...newOwner, ownerNumber: e.target.value })} className="kaizen-input font-mono tabular-nums" />
+              </div>
+              <div>
+                <label htmlFor="direct-owner-kp" className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+                  Initial KP
+                </label>
+                <input id="direct-owner-kp" required type="number" min={0} placeholder="Initial KP" value={newOwner.initialBalance} onChange={(e) => setNewOwner({ ...newOwner, initialBalance: e.target.value })} className="kaizen-input font-mono tabular-nums" />
+              </div>
+              <Button type="submit" size="sm" className="h-[2.375rem]">Create owner</Button>
             </div>
           </form>
 
@@ -925,9 +1013,9 @@ export function AdminPage() {
       )}
 
       {tab === "settings" && (
-        <div className="space-y-6 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+        <div className="glass-level-2 space-y-6 rounded-[var(--radius-container)] p-6">
           <div>
-            <h2 className="text-sm font-medium">Event phase</h2>
+            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">Event phase</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {(["REGISTRATION", "PROFILE_VERIFICATION", "AUCTION_PREPARATION", "LIVE_AUCTION", "COMPLETED"] as EventPhase[]).map((phase) => (
                 <Button
@@ -943,7 +1031,9 @@ export function AdminPage() {
           </div>
 
           <div className="border-t border-[var(--border-hairline)] pt-5">
-            <h2 className="text-sm font-medium">Auction countdown timer</h2>
+            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+              Auction countdown timer
+            </h2>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
               Default post-bid countdown duration (seconds) for queued auctions.
             </p>
@@ -955,7 +1045,7 @@ export function AdminPage() {
                 aria-label="Default auction countdown seconds"
                 value={durationSetting}
                 onChange={(e) => setDurationSetting(e.target.value)}
-                className="h-9 w-24 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 font-mono text-sm"
+                className="kaizen-input w-24 font-mono tabular-nums"
               />
               <Button
                 size="sm"
@@ -978,7 +1068,7 @@ export function AdminPage() {
           </div>
 
           <div className="border-t border-[var(--border-hairline)] pt-5">
-            <h2 className="text-sm font-medium text-[var(--status-error)]">Danger zone</h2>
+            <h2 className="font-display text-sm font-semibold text-[var(--status-error)]">Danger zone</h2>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
               Clean auction history clears live/completed activity, bids, auction queue, and wallet transactions, resets all owner wallets to 20,000 KP, and marks all players AVAILABLE without deleting any owner or participant.
             </p>

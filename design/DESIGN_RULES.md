@@ -1,9 +1,9 @@
-# KAIZEN Design Rules (Non-Negotiable)
+# KAIZEN Design Rules
 
-1. **No gradients, glows, or neon accents.** Surfaces are flat `#FFFFFF`, `#F5F5F5`, or `#111111`.
-2. **No emoji icons in UI chrome.** Use Lucide icons at `16px` or `18px` with `1.5` stroke width.
-3. **All KP amounts must use `<Currency />`.** Never hand-format `◈` or `KP` in pages.
-4. **Typography restraint.** Weights `400`, `500`, and `600` only. No `700–900` weights, no italic emphasis, no uppercase tracked labels (`letter-spacing: 0.1em` + `uppercase` is banned).
-5. **Tabular numbers everywhere.** Every rating, KP balance, countdown, and table figure uses `font-variant-numeric: tabular-nums`.
-6. **4px grid.** All spacing and component heights align to multiples of 4px.
-7. **Token-only styling.** Pages must compose components from `client/src/components/ui/` and reference `design/*.css` tokens.
+1. **Layered glass hierarchy (`glass-level-1` .. `glass-level-4`).** Use semantic glass utility classes and CSS custom properties from `design/colors.css` and `client/src/index.css` — never hardcode hex colors or arbitrary shadows in components.
+2. **Restrained ambient lighting.** Background radial washes use warm peach, coral, cream, and sage in both light and dark modes without neon colors or noisy blobs.
+3. **No emoji icons in UI chrome.** Use Lucide icons consistently with `1.5–1.75` stroke width.
+4. **All KP amounts must use `<Currency />`.** Never hand-format `◈` or `KP` in pages.
+5. **Typography discipline.** `Plus Jakarta Sans` for display/headings, `Inter` for UI/body, `JetBrains Mono` (`tabular-nums`) for ratings, KP balances, IDs, and countdowns.
+6. **4px grid & unified radius scale.** `10px` controls (`--radius-control`), `16px` cards (`--radius-card`), `22px` containers/modals (`--radius-container`), `28px` major surfaces (`--radius-surface`).
+7. **First-class Light & Dark parity.** Components consume semantic tokens (`--text-*`, `--bg-*`, `--border-*`, `--accent-*`) and respect `prefers-reduced-motion`.

@@ -5,6 +5,8 @@ import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import type { UserRole } from "../lib/types";
 import { Button } from "../components/ui/Button";
+import { Badge } from "../components/ui/Badge";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 
 type LoginPortalRole = "OWNER" | "ADMIN";
 
@@ -101,26 +103,35 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-4 py-8">
-      <div className="w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-sm sm:p-8">
+    <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="fixed right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
+
+      <div className="glass-level-3 glass-spotlight kaizen-enter w-full max-w-md rounded-[var(--radius-surface)] p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
           <div>
-            <div className="text-lg font-semibold tracking-tight text-[var(--color-black)]">KAIZEN</div>
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-coral)]" aria-hidden="true" />
+              <span className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                KAIZEN
+              </span>
+            </div>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
               Competitive Intelligence &amp; Auction Arena
             </p>
           </div>
-          <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-            Secure access
-          </span>
+          <Badge tone="sage">Secure access</Badge>
         </div>
 
         <div className="mt-5">
-          <h1 className="text-base font-semibold tracking-tight">Choose your portal</h1>
+          <h1 className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)]">
+            Choose your portal
+          </h1>
           <p className="mt-1 text-xs text-[var(--text-muted)]">Sign in with the account type assigned to you.</p>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Choose a sign-in portal">
+        <div className="mt-4 grid grid-cols-2 gap-2.5" role="group" aria-label="Choose a sign-in portal">
           {PORTAL_ROLES.map((role) => {
             const option = PORTALS[role];
             const Icon = option.icon;
@@ -131,23 +142,29 @@ export function LoginPage() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => selectPortal(role)}
-                className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border p-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-near-black)] ${
+                className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-[var(--radius-card)] border p-3 text-center transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-coral)] ${
                   selected
-                    ? "border-[var(--color-near-black)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                    : "border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    ? "border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--text-primary)]"
+                    : "glass-level-1 text-[var(--text-muted)] hover:border-[var(--border-glass-strong)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Icon className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-                <span className="text-xs font-semibold">{option.title}</span>
-                <span className="text-[10px] leading-tight">{option.description}</span>
+                <Icon
+                  className={`h-4 w-4 ${selected ? "text-[var(--accent-coral)]" : ""}`}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+                <span className="font-display text-xs font-semibold">{option.title}</span>
+                <span className="text-[11px] leading-tight text-[var(--text-secondary)]">{option.description}</span>
               </button>
             );
           })}
         </div>
 
         <div className="mt-5">
-          <h2 className="text-sm font-semibold">Sign in to {portal.title}</h2>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">{portal.description}</p>
+          <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+            Sign in to {portal.title}
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">{portal.description}</p>
         </div>
 
         <div className="mt-4 flex items-center justify-between border-b border-[var(--border-hairline)] pb-3 text-xs">
@@ -157,7 +174,7 @@ export function LoginPage() {
           ) : (
             <Link
               to={`/register?portal=${portalRole.toLowerCase()}`}
-              className="font-medium text-[var(--text-primary)] underline underline-offset-2"
+              className="font-medium text-[var(--text-primary)] underline decoration-[var(--accent-coral)] underline-offset-2 hover:text-[var(--accent-primary-ink)]"
             >
               Create {portalRole === "OWNER" ? "owner" : "participant"} account
             </Link>
@@ -165,25 +182,30 @@ export function LoginPage() {
         </div>
 
         {portalRole === "ADMIN" && (
-          <p className="mt-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] px-3 py-2 text-xs text-[var(--text-muted)]">
+          <p className="mt-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] px-3 py-2.5 text-xs text-[var(--text-secondary)]">
             Admin accounts are created through secure provisioning. Public admin sign-up is disabled.
           </p>
         )}
         {portalRole === "OWNER" && (
-          <p className="mt-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] px-3 py-2 text-xs text-[var(--text-muted)]">
+          <p className="mt-3 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] px-3 py-2.5 text-xs text-[var(--text-secondary)]">
             Team owner sign-up is available only for email addresses pre-approved by an Admin.
           </p>
         )}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {error && (
-            <div role="alert" className="rounded-[var(--radius-md)] border border-[var(--status-error)] bg-[var(--status-error-bg)] px-3 py-2 text-xs text-[var(--status-error)]">
+            <div
+              role="alert"
+              className="rounded-[var(--radius-control)] border border-[var(--status-error-border)] bg-[var(--status-error-bg)] px-3 py-2.5 text-xs font-medium text-[var(--status-error)]"
+            >
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="login-email" className="block text-xs font-medium text-[var(--text-secondary)]">Email</label>
+            <label htmlFor="login-email" className="block text-xs font-medium text-[var(--text-secondary)]">
+              Email
+            </label>
             <input
               id="login-email"
               type="email"
@@ -192,13 +214,15 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1 h-9 w-full rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm focus:border-[var(--color-near-black)] focus:outline-none"
+              className="kaizen-input mt-1.5"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs font-medium text-[var(--text-secondary)]">Password</label>
-            <div className="relative mt-1">
+            <label htmlFor="login-password" className="block text-xs font-medium text-[var(--text-secondary)]">
+              Password
+            </label>
+            <div className="relative mt-1.5">
               <input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
@@ -206,20 +230,20 @@ export function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--border-hairline)] pr-9 pl-3 text-sm focus:border-[var(--color-near-black)] focus:outline-none"
+                className="kaizen-input pr-10"
               />
               <button
                 type="button"
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute inset-y-0 right-0 flex items-center px-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.6} /> : <Eye className="h-4 w-4" strokeWidth={1.6} />}
               </button>
             </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitting}>
+          <Button type="submit" size="lg" className="w-full" disabled={submitting}>
             {submitting ? "Signing in..." : "Sign in"}
           </Button>
         </form>
@@ -232,7 +256,7 @@ export function LoginPage() {
               New to KAIZEN?{" "}
               <Link
                 to="/register?portal=owner"
-                className="font-medium text-[var(--text-primary)] underline underline-offset-2"
+                className="font-medium text-[var(--text-primary)] underline decoration-[var(--accent-coral)] underline-offset-2"
               >
                 Sign up as a team owner
               </Link>

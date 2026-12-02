@@ -61,8 +61,8 @@ export function AuctionTimer({ endsAt, previewEndsAt, status, pausedRemainingMs 
           : "Time remaining"}
       </span>
       <span
-        className={`mt-1 font-mono text-4xl font-semibold tracking-tight tabular-nums ${
-          urgent ? "text-[var(--status-error)]" : "text-[var(--color-black)]"
+        className={`mt-1.5 font-mono text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl ${
+          urgent ? "text-[var(--status-error)]" : "text-[var(--text-primary)]"
         }`}
       >
         {formatted}

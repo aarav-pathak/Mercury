@@ -1,7 +1,10 @@
+import { Loader2 } from "lucide-react";
+
 export function LoadingState({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-sm text-[var(--text-muted)]">
-      {label}...
+    <div className="glass-level-2 flex items-center justify-center gap-2.5 rounded-[var(--radius-card)] p-8 text-sm font-medium text-[var(--text-secondary)]">
+      <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-coral)]" strokeWidth={1.75} aria-hidden="true" />
+      <span>{label}...</span>
     </div>
   );
 }

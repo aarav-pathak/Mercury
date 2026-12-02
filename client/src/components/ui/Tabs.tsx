@@ -11,18 +11,23 @@ interface TabsProps {
 
 export function Tabs({ tabs, active, onChange }: TabsProps) {
   return (
-    <div className="flex flex-wrap gap-1 border-b border-[var(--border-hairline)]">
+    <div
+      role="tablist"
+      className="glass-level-2 inline-flex max-w-full flex-wrap items-center gap-1 rounded-[var(--radius-control)] p-1"
+    >
       {tabs.map((tab) => {
         const isActive = tab.id === active;
         return (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={isActive}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer border-b-2 -mb-px ${
+            className={`rounded-[var(--radius-sm)] px-3.5 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-coral)] ${
               isActive
-                ? "border-[var(--color-near-black)] text-[var(--text-primary)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                ? "border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] text-[var(--text-primary)] shadow-xs"
+                : "border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             {tab.label}

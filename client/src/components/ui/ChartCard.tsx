@@ -11,11 +11,11 @@ interface ChartCardProps {
 export function ChartCard({ title, subtitle, action, children, className = "" }: ChartCardProps) {
   return (
     <div
-      className={`rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 ${className}`}
+      className={`glass-level-2 rounded-[var(--radius-container)] p-5 sm:p-6 ${className}`}
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-sm font-medium text-[var(--text-primary)]">{title}</h3>
+          <h3 className="font-display text-sm font-semibold tracking-tight text-[var(--text-primary)]">{title}</h3>
           {subtitle && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{subtitle}</p>}
         </div>
         {action}

@@ -80,17 +80,19 @@ export function PlayersPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-medium tracking-tight">Players</h1>
-          <p className="text-xs text-[var(--text-muted)]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Players
+          </h1>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Search, filter, and inspect competitive programming profiles
           </p>
         </div>
         {(user?.role === "ADMIN" || user?.role === "OWNER") && (
           <Button variant="secondary" size="sm" onClick={handleSyncAll} disabled={syncingAll}>
-            <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <RefreshCw className={`h-3.5 w-3.5 ${syncingAll ? "animate-spin" : ""}`} strokeWidth={1.6} />
             <span>{syncingAll ? "Syncing all..." : "Sync all profiles"}</span>
           </Button>
         )}

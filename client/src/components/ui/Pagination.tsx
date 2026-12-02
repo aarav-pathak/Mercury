@@ -12,7 +12,7 @@ export function Pagination({ page, total, limit, onPageChange }: PaginationProps
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-muted)]">
+    <div className="glass-level-2 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3 text-xs text-[var(--text-muted)]">
       <span className="font-mono tabular-nums">
         Page {page} of {totalPages} ({total} total)
       </span>

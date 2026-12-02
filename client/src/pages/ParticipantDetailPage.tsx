@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, ChevronDown, RefreshCw } from "lucide-react";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import type { AuctionItem, OwnerWalletData, ParticipantItem, PlatformStat, PlayerCategory } from "../lib/types";
@@ -14,7 +14,7 @@ import { StatCard } from "../components/ui/StatCard";
 import { BidPanel } from "../components/BidPanel";
 import { AuctionTimer } from "../components/AuctionTimer";
 import { Currency } from "../components/ui/Currency";
-import { Button } from "../components/ui/Button";
+import { Button, buttonClassName } from "../components/ui/Button";
 import { LoadingState } from "../components/ui/LoadingState";
 import { ErrorState } from "../components/ui/ErrorState";
 import { useToast } from "../components/ui/Toast";
@@ -233,15 +233,13 @@ export function ParticipantDetailPage() {
   const gh = stats.find((s) => s.platform === "GITHUB");
   const totalSolved = stats.reduce((sum, s) => sum + (s.totalSolved ?? 0), 0);
   const isQueued = Boolean(auction && (auction.status === "SCHEDULED" || auction.status === "CREATED"));
+  const optionClass = "bg-[var(--bg-surface-solid)] text-[var(--text-primary)]";
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <Link
-          to="/auction"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-[var(--color-border-grey)] bg-[var(--color-white)] px-3 text-xs font-medium text-[var(--color-near-black)] transition-colors hover:bg-[var(--color-light-grey)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-near-black)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+        <Link to="/auction" className={buttonClassName({ variant: "secondary", size: "sm" })}>
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
           <span>Back to Auction</span>
         </Link>
       </div>
@@ -250,8 +248,8 @@ export function ParticipantDetailPage() {
 
       {user?.role === "ADMIN" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
-            <span className="text-xs font-medium text-[var(--text-muted)]">Admin controls</span>
+          <div className="glass-level-2 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3">
+            <span className="font-display text-xs font-semibold text-[var(--text-muted)]">Admin controls</span>
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" variant="secondary" onClick={() => (editOpen ? setEditOpen(false) : openEdit())}>
                 {editOpen ? "Close editor" : "Edit profile"}
@@ -281,6 +279,7 @@ export function ParticipantDetailPage() {
                 <>
                   <Button
                     size="sm"
+                    variant="accent"
                     onClick={() => void runAdminPost("/api/admin/auction/start", { auctionId: auction.id }, "Auction started")}
                   >
                     Start now
@@ -307,7 +306,7 @@ export function ParticipantDetailPage() {
                 </Button>
               )}
               <Button variant="secondary" size="sm" onClick={handleSync} disabled={syncing}>
-                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} strokeWidth={1.6} />
                 <span>{syncing ? "Syncing..." : "Sync platforms"}</span>
               </Button>
             </div>
@@ -316,9 +315,9 @@ export function ParticipantDetailPage() {
           {editOpen && editForm && (
             <form
               onSubmit={handleSaveProfile}
-              className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4"
+              className="glass-level-3 space-y-3.5 rounded-[var(--radius-container)] border-[var(--accent-primary-border)] p-5"
             >
-              <div className="text-xs font-medium text-[var(--text-primary)]">
+              <div className="font-display text-xs font-semibold text-[var(--text-primary)]">
                 Edit player profile · <span className="font-mono">{participant.participantId}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -327,70 +326,78 @@ export function ParticipantDetailPage() {
                   placeholder="Full name"
                   value={editForm.displayName}
                   onChange={(e) => setEditForm({ ...editForm, displayName: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm"
+                  className="kaizen-input"
                 />
-                <select
-                  aria-label="Player category"
-                  value={editForm.category}
-                  onChange={(e) => {
-                    const cat = e.target.value as PlayerCategory;
-                    setEditForm({
-                      ...editForm,
-                      category: cat,
-                      basePrice: String(CATEGORY_BASE_PRICE_KP[cat]),
-                    });
-                  }}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-sm"
-                >
-                  <option value="MARQUEE">Marquee (4,000 KP)</option>
-                  <option value="ELITE">Elite (3,000 KP)</option>
-                  <option value="CHALLENGER">Challenger (2,000 KP)</option>
-                  <option value="RISING_STAR">Rising Star (1,000 KP)</option>
-                </select>
+                <div className="relative">
+                  <select
+                    aria-label="Player category"
+                    value={editForm.category}
+                    onChange={(e) => {
+                      const cat = e.target.value as PlayerCategory;
+                      setEditForm({
+                        ...editForm,
+                        category: cat,
+                        basePrice: String(CATEGORY_BASE_PRICE_KP[cat]),
+                      });
+                    }}
+                    className="kaizen-input appearance-none pr-8 cursor-pointer"
+                  >
+                    <option className={optionClass} value="MARQUEE">Marquee (4,000 KP)</option>
+                    <option className={optionClass} value="ELITE">Elite (3,000 KP)</option>
+                    <option className={optionClass} value="CHALLENGER">Challenger (2,000 KP)</option>
+                    <option className={optionClass} value="RISING_STAR">Rising Star (1,000 KP)</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" strokeWidth={1.6} aria-hidden="true" />
+                </div>
                 <input
                   required
                   type="number"
                   min={0}
                   step={50}
+                  aria-label="Base price in KP"
                   placeholder="Base price (KP)"
                   value={editForm.basePrice}
                   onChange={(e) => setEditForm({ ...editForm, basePrice: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm"
+                  className="kaizen-input font-mono tabular-nums"
                 />
-                <select
-                  aria-label="Academic year"
-                  value={editForm.year}
-                  onChange={(e) => setEditForm({ ...editForm, year: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-sm"
-                >
-                  <option value="">Year unset</option>
-                  <option value="1">1st Year</option>
-                  <option value="2">2nd Year</option>
-                  <option value="3">3rd Year</option>
-                  <option value="4">4th Year</option>
-                </select>
+                <div className="relative">
+                  <select
+                    aria-label="Academic year"
+                    value={editForm.year}
+                    onChange={(e) => setEditForm({ ...editForm, year: e.target.value })}
+                    className="kaizen-input appearance-none pr-8 cursor-pointer"
+                  >
+                    <option className={optionClass} value="">Year unset</option>
+                    <option className={optionClass} value="1">1st Year</option>
+                    <option className={optionClass} value="2">2nd Year</option>
+                    <option className={optionClass} value="3">3rd Year</option>
+                    <option className={optionClass} value="4">4th Year</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" strokeWidth={1.6} aria-hidden="true" />
+                </div>
                 {CODING_PLATFORMS.map((p) => (
                   <input
                     key={p.key}
                     placeholder={p.shortLabel + " link or handle"}
                     value={editForm[p.key]}
                     onChange={(e) => setEditForm({ ...editForm, [p.key]: e.target.value })}
-                    className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 font-mono text-xs"
+                    className="kaizen-input font-mono text-xs"
                   />
                 ))}
                 <input
                   placeholder="Bio / notes (optional)"
                   value={editForm.bio}
                   onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                  className="h-9 rounded-[var(--radius-md)] border border-[var(--border-hairline)] px-3 text-sm sm:col-span-2"
+                  className="kaizen-input sm:col-span-2"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={editForm.profileVerified}
                     onChange={(e) => setEditForm({ ...editForm, profileVerified: e.target.checked })}
+                    className="h-4 w-4 accent-[var(--accent-coral)]"
                   />
                   Profile verified
                 </label>
@@ -414,26 +421,28 @@ export function ParticipantDetailPage() {
       )}
 
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-[var(--text-primary)]">Competitive intelligence</h2>
+        <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+          Competitive intelligence
+        </h2>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats
           .filter((s) => Boolean(s.handle) || s.syncStatus === "SYNCED")
           .map((s) => (
-          <RatingCard
-            key={s.id}
-            platform={s.platform}
-            handle={s.handle}
-            rating={s.currentRating}
-            maxRating={s.highestRating}
-            rank={s.rank}
-            solved={s.totalSolved}
-            syncStatus={s.syncStatus}
-            errorMessage={s.errorMessage}
-            isMockData={s.isMockData}
-          />
-        ))}
+            <RatingCard
+              key={s.id}
+              platform={s.platform}
+              handle={s.handle}
+              rating={s.currentRating}
+              maxRating={s.highestRating}
+              rank={s.rank}
+              solved={s.totalSolved}
+              syncStatus={s.syncStatus}
+              errorMessage={s.errorMessage}
+              isMockData={s.isMockData}
+            />
+          ))}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -468,19 +477,19 @@ export function ParticipantDetailPage() {
       </div>
 
       {auction && (auction.status === "LIVE" || auction.status === "PAUSED") && (user?.role === "OWNER" || user?.role === "ADMIN") && (
-        <div className="grid gap-4 rounded-[var(--radius-lg)] border border-[var(--color-near-black)] bg-[var(--bg-surface)] p-5 lg:grid-cols-2">
+        <div className="glass-level-3 glass-spotlight grid gap-5 rounded-[var(--radius-container)] border-[var(--accent-primary-border)] p-6 lg:grid-cols-2">
           <div className="flex flex-col justify-between gap-4">
             <div>
-              <div className="text-xs text-[var(--text-muted)]">
+              <div className="text-xs font-medium text-[var(--text-muted)]">
                 {auction.currentBidder ? "Current highest bid" : "Starting bid"}
               </div>
-              <div className="mt-1">
+              <div className="mt-1.5">
                 <Currency amount={auction.currentBid || auction.startingBid} size="xl" />
               </div>
               {auction.currentBidder && (
-                <div className="mt-1 text-xs text-[var(--text-secondary)]">
+                <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
                   Highest bidder:{" "}
-                  <strong className="font-medium text-[var(--text-primary)]">
+                  <strong className="font-semibold text-[var(--text-primary)]">
                     {auction.currentBidder.ownerNumber ? `#${auction.currentBidder.ownerNumber} ` : ""}
                     {auction.currentBidder.name}
                   </strong>
@@ -497,8 +506,10 @@ export function ParticipantDetailPage() {
           {user?.role === "OWNER" ? (
             <BidPanel auction={auction} wallet={wallet} onBidSuccess={load} />
           ) : (
-            <div className="flex flex-col justify-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] p-4">
-              <div className="text-xs font-medium text-[var(--text-muted)]">Live auction admin controls</div>
+            <div className="glass-level-2 flex flex-col justify-center gap-3 rounded-[var(--radius-card)] p-4">
+              <div className="font-display text-xs font-semibold text-[var(--text-muted)]">
+                Live auction admin controls
+              </div>
               <div className="flex flex-wrap gap-2">
                 {auction.status === "LIVE" ? (
                   <Button
@@ -511,6 +522,7 @@ export function ParticipantDetailPage() {
                 ) : (
                   <Button
                     size="sm"
+                    variant="accent"
                     onClick={() => void runAdminPost("/api/admin/auction/resume", { auctionId: auction.id }, "Auction resumed")}
                   >
                     Resume

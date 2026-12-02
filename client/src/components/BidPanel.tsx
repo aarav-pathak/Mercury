@@ -77,26 +77,28 @@ export function BidPanel({ auction, wallet, onBidSuccess }: BidPanelProps) {
   };
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-        <span>Minimum next bid</span>
-        <Currency amount={minNext} size="sm" />
-      </div>
-
-      {wallet && (
-        <div className="mt-2 flex items-center justify-between text-xs text-[var(--text-muted)]">
-          <span>Your available KP</span>
-          <Currency amount={available} size="sm" />
+    <div className="glass-level-3 glass-spotlight rounded-[var(--radius-container)] p-5">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+          <span>Minimum next bid</span>
+          <Currency amount={minNext} size="sm" />
         </div>
-      )}
 
-      <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-        <span>Increment rule</span>
-        <span>+250 KP (&lt;5,000) · +500 KP (5,000+)</span>
+        {wallet && (
+          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <span>Your available KP</span>
+            <Currency amount={available} size="sm" />
+          </div>
+        )}
+
+        <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+          <span>Increment rule</span>
+          <span className="font-mono tabular-nums">+250 KP (&lt;5,000) · +500 KP (5,000+)</span>
+        </div>
       </div>
 
       <form
-        className="mt-4 flex gap-2"
+        className="mt-4 flex flex-col gap-2.5 sm:flex-row"
         onSubmit={(e) => {
           e.preventDefault();
           submitBid(minNext);
@@ -108,9 +110,9 @@ export function BidPanel({ auction, wallet, onBidSuccess }: BidPanelProps) {
           readOnly
           disabled={!isLive || submitting}
           aria-label="Bid amount in KP"
-          className="h-10 flex-1 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] px-3 font-mono text-sm tabular-nums focus:border-[var(--color-near-black)] focus:outline-none"
+          className="kaizen-input h-11 w-full font-mono font-semibold tabular-nums sm:flex-1"
         />
-        <Button type="submit" size="lg" disabled={!isLive || submitting}>
+        <Button type="submit" variant="accent" size="lg" disabled={!isLive || submitting}>
           {submitting ? "Bidding..." : `Bid ${minNext.toLocaleString()} KP`}
         </Button>
       </form>

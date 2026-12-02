@@ -33,10 +33,12 @@ export function ActivityPage() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-medium tracking-tight">Activity</h1>
-        <p className="text-xs text-[var(--text-muted)]">Recent validated bids across the arena</p>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Activity
+        </h1>
+        <p className="mt-0.5 text-xs text-[var(--text-muted)]">Recent validated bids across the arena</p>
       </div>
 
       <DataTable
@@ -48,7 +50,7 @@ export function ActivityPage() {
             key: "time",
             header: "Time",
             render: (r) => (
-              <span className="font-mono text-xs text-[var(--text-muted)]">
+              <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                 {new Date(r.timestamp).toLocaleString()}
               </span>
             ),
@@ -57,7 +59,7 @@ export function ActivityPage() {
             key: "owner",
             header: "Owner",
             render: (r) => (
-              <span className="font-medium">
+              <span className="font-medium text-[var(--text-primary)]">
                 #{r.owner.ownerNumber ?? ""} {r.owner.name}
               </span>
             ),
@@ -71,7 +73,11 @@ export function ActivityPage() {
           {
             key: "status",
             header: "Status",
-            render: (r) => <Badge>{r.status}</Badge>,
+            render: (r) => (
+              <Badge tone={r.status === "ACCEPTED" || r.status === "WINNING" ? "sage" : "default"}>
+                {r.status}
+              </Badge>
+            ),
           },
           {
             key: "amount",

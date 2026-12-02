@@ -10,13 +10,15 @@ interface StatCardProps {
 export function StatCard({ label, value, sublabel, className = "" }: StatCardProps) {
   return (
     <div
-      className={`rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 ${className}`}
+      className={`glass-level-2 glass-card-interactive flex flex-col justify-between rounded-[var(--radius-card)] p-5 ${className}`}
     >
-      <div className="text-xs font-medium text-[var(--text-muted)]">{label}</div>
-      <div className="mt-2 text-2xl font-medium tracking-tight text-[var(--text-primary)] tabular-nums">
-        {value}
+      <div>
+        <div className="text-xs font-medium text-[var(--text-muted)]">{label}</div>
+        <div className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+          {value}
+        </div>
       </div>
-      {sublabel && <div className="mt-1 text-xs text-[var(--text-muted)]">{sublabel}</div>}
+      {sublabel && <div className="mt-2 text-xs text-[var(--text-secondary)]">{sublabel}</div>}
     </div>
   );
 }

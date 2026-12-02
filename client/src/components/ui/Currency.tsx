@@ -15,11 +15,11 @@ export function Currency({ amount, className = "", size = "md" }: CurrencyProps)
   const formatted = new Intl.NumberFormat("en-US").format(Math.round(amount));
   return (
     <span
-      className={`inline-flex items-baseline gap-1 font-mono tabular-nums font-medium tracking-tight ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-baseline gap-1 font-mono tabular-nums font-semibold tracking-tight text-[var(--text-primary)] ${sizeClasses[size]} ${className}`}
     >
-      <span aria-hidden="true">◈</span>
+      <span className="text-[var(--accent-coral)]" aria-hidden="true">◈</span>
       <span>{formatted}</span>
-      <span className="text-[0.8em] text-[var(--text-muted)] font-normal">KP</span>
+      <span className="text-[0.78em] font-medium text-[var(--text-muted)]">KP</span>
     </span>
   );
 }

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import type { AuctionItem, BidItem, OwnerWalletData, ParticipantItem } from "../lib/types";
 import { StatCard } from "../components/ui/StatCard";
 import { Currency } from "../components/ui/Currency";
-import { Button } from "../components/ui/Button";
+import { buttonClassName } from "../components/ui/Button";
 import { WalletCard } from "../components/WalletCard";
 import { BidHistory } from "../components/BidHistory";
 import { LoadingState } from "../components/ui/LoadingState";
@@ -55,30 +56,37 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-medium tracking-tight">Dashboard</h1>
-          <p className="text-xs text-[var(--text-muted)]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Dashboard
+          </h1>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Overview for {user?.name} ({user?.role})
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link to="/players">
-            <Button variant="secondary" size="sm">Browse players</Button>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/players" className={buttonClassName({ variant: "secondary", size: "sm" })}>
+            Browse players
           </Link>
-          <Link to="/auction">
-            <Button size="sm">Enter auction ground</Button>
+          <Link to="/auction" className={buttonClassName({ variant: "primary", size: "sm" })}>
+            <span>Enter auction ground</span>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
           </Link>
         </div>
       </div>
 
       {user?.role === "OWNER" && wallet && (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <WalletCard wallet={wallet} />
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <WalletCard wallet={wallet} className="h-full" />
+          </div>
           <StatCard
+            className="h-full lg:col-span-3"
             label="Available participants"
             value={availableCount}
             sublabel="Eligible for upcoming rounds"
           />
           <StatCard
+            className="h-full lg:col-span-4"
             label="Live auction"
             value={
               liveAuction ? (
@@ -103,8 +111,8 @@ export function DashboardPage() {
           <StatCard
             label="Admin console"
             value={
-              <Link to="/admin">
-                <Button size="sm">Open admin controls</Button>
+              <Link to="/admin" className={buttonClassName({ variant: "primary", size: "sm" })}>
+                Open admin controls
               </Link>
             }
           />
@@ -112,7 +120,9 @@ export function DashboardPage() {
       )}
 
       <div>
-        <h2 className="mb-3 text-sm font-medium text-[var(--text-primary)]">Recent auction bids</h2>
+        <h2 className="mb-3 font-display text-sm font-semibold text-[var(--text-primary)]">
+          Recent auction bids
+        </h2>
         <BidHistory bids={recentBids} />
       </div>
     </div>

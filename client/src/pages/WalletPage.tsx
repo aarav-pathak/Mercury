@@ -57,8 +57,10 @@ export function WalletPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-medium tracking-tight">Wallet &amp; Ledger</h1>
-        <p className="text-xs text-[var(--text-muted)]">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Wallet &amp; Ledger
+        </h1>
+        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
           Auditable Kaizen Points (KP) balance, reservations, and settlements
         </p>
       </div>
@@ -66,7 +68,9 @@ export function WalletPage() {
       {wallet && <WalletCard wallet={wallet} />}
 
       <div className="space-y-3">
-        <h2 className="text-sm font-medium">Transaction ledger</h2>
+        <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+          Transaction ledger
+        </h2>
         <DataTable
           rows={txs}
           rowKey={(r) => r.id}
@@ -76,7 +80,7 @@ export function WalletPage() {
               key: "time",
               header: "Time",
               render: (r) => (
-                <span className="font-mono text-xs text-[var(--text-muted)]">
+                <span className="whitespace-nowrap font-mono text-xs text-[var(--text-muted)] tabular-nums">
                   {new Date(r.timestamp).toLocaleString()}
                 </span>
               ),
@@ -90,8 +94,8 @@ export function WalletPage() {
               key: "reason",
               header: "Reason",
               render: (r) => (
-                <div>
-                  <div className="text-xs">{r.reason}</div>
+                <div className="min-w-[13rem]">
+                  <div className="text-xs font-medium text-[var(--text-primary)]">{r.reason}</div>
                   {r.participant && (
                     <div className="font-mono text-[11px] text-[var(--text-muted)]">
                       {r.participant.participantId} · {r.participant.displayName}

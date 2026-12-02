@@ -3,13 +3,16 @@ import { Currency } from "./ui/Currency";
 
 export function OwnerLeaderboard({ owners }: { owners: OwnerSummary[] }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-      <div className="border-b border-[var(--border-hairline)] px-4 py-3 text-xs font-medium text-[var(--text-muted)]">
+    <div className="glass-level-2 overflow-hidden rounded-[var(--radius-card)]">
+      <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface-secondary)] px-4 py-3 font-display text-xs font-semibold text-[var(--text-secondary)]">
         Owner leaderboard
       </div>
       <div className="divide-y divide-[var(--border-hairline)]">
         {owners.map((owner) => (
-          <div key={owner.id} className="flex items-center justify-between px-4 py-2.5 text-xs">
+          <div
+            key={owner.id}
+            className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs transition-colors hover:bg-[var(--bg-surface-hover)]"
+          >
             <div className="min-w-0">
               <div className="truncate font-medium text-[var(--text-primary)]">
                 <span className="mr-1.5 font-mono text-[var(--text-muted)]">

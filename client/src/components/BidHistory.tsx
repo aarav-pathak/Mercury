@@ -8,15 +8,20 @@ export function BidHistory({ bids }: { bids: BidItem[] }) {
   }
 
   return (
-    <div className="divide-y divide-[var(--border-hairline)] rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-      {bids.map((b) => (
-        <div key={b.id} className="flex items-center justify-between px-4 py-3 text-sm">
-          <div>
-            <div className="font-medium text-[var(--text-primary)]">
+    <div className="glass-level-2 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[var(--radius-card)]">
+      {bids.map((b, idx) => (
+        <div
+          key={b.id}
+          className={`flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-[var(--bg-surface-hover)] ${
+            idx === 0 ? "bg-[var(--accent-primary-soft)]" : ""
+          }`}
+        >
+          <div className="min-w-0">
+            <div className="truncate font-medium text-[var(--text-primary)]">
               {b.owner?.ownerNumber ? `#${b.owner.ownerNumber} ` : ""}
               {b.owner?.name ?? "Owner"}
             </div>
-            <div className="font-mono text-xs text-[var(--text-muted)]">
+            <div className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
               {new Date(b.timestamp).toLocaleTimeString()}
             </div>
           </div>

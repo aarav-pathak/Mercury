@@ -2,17 +2,20 @@
 
 ## Identity
 - **Name**: KAIZEN — Competitive Intelligence & Auction Arena
-- **Direction**: Exact, editorial, high-contrast, restrained. Ink on archival paper.
+- **Direction**: Warm studio glassmorphism, restrained editorial composition, layered frosted depth, and cohesive Light + Dark theme parity.
 - **Currency**: Kaizen Points (KP), always rendered with `<Currency amount={...} />` as `◈ 2,500 KP` using `tabular-nums`.
 
 ## Palette
-Strict monochrome:
-- `#FFFFFF` Pure White (page & primary cards)
-- `#F5F5F5` Light Grey (secondary surfaces, table headers, hover fills)
-- `#E5E5E5` Border Grey (1px hairline borders)
-- `#888888` Muted Grey (labels, secondary metadata, axis ticks)
-- `#222222` Dark Grey (secondary body text)
-- `#111111` Near Black (primary ink, active states, primary buttons)
-- `#000000` Black (high-contrast emphasis, live auction figures)
+### Light Theme (Warm Alabaster & Studio Glass)
+- `#F3F0E9` Background canvas with warm peach (`#F2B6A5`), coral (`#E99588`), sage (`#A9B39B`), and cream (`#E9DFC9`) ambient radial lighting
+- `#FFFFFF` Solid reference surface / translucent frosted layers (`glass-level-1`..`glass-level-4`)
+- `#171717` Primary ink & high-contrast CTA surface
+- `#625E58` / `#7C7770` Secondary and muted warm inks
 
-Semantic colors (`--status-success`, `--status-warning`, `--status-error`) are reserved strictly for form validation, error banners, and status indicators. Never use them as decorative card backgrounds.
+### Dark Theme (Deep Charcoal Architectural Glass)
+- `#101114` Background canvas with calibrated peach (`#E9A996`), coral (`#DC8E82`), and sage (`#A3B49C`) ambient radial lighting
+- `#17191E` / `#1C1F25` / `#22262D` Elevated & frosted glass surfaces (`glass-level-1`..`glass-level-4`)
+- `#F4F2EE` Primary ivory ink & primary CTA surface
+- `#AAAEB7` / `#777D88` Secondary and muted cool-warm inks
+
+Semantic colors (`--status-success`, `--status-warning`, `--status-error`, `--status-info`) are calibrated across both themes and reserved strictly for validation, alerts, and status indicators.
